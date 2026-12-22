@@ -247,6 +247,20 @@
         #itvCarregamento .itv-logo { width:min(42vw, 180px); height:min(42vw, 180px); animation:itvPulsar 1.5s ease-in-out infinite; }
         @keyframes itvPulsar { 0%,100% { transform:scale(.91); opacity:.72; } 50% { transform:scale(1.05); opacity:1; } }
         @media (prefers-reduced-motion: reduce) { #itvCarregamento .itv-logo { animation:none; } }
+        /* Menu mobile rolável: espaço para o botão Sair não ficar sob a barra inferior. */
+        .menu-lateral {
+            height: 100vh;
+            height: 100dvh;
+            padding-top: max(8px, env(safe-area-inset-top));
+            padding-bottom: calc(100px + env(safe-area-inset-bottom));
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* No computador, o rodapé permanece visível e somente a lista rola. */
+        .desktop-sidebar { overflow: hidden; }
+        .desktop-sidebar-header, .desktop-sidebar-user, .desktop-sidebar-footer { flex-shrink: 0; }
+        .desktop-sidebar-nav { min-height: 0; overflow-y: auto; }
+        .desktop-sidebar-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     </style>
 </head>
 <body>
@@ -300,7 +314,6 @@
 
 <div class="mobile-wrapper">
     <div id="mySidenav" class="menu-lateral">
-        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()" style="position:absolute; top:10px; right:20px; font-size:32px;">&times;</a>
         
         <div class="menu-btn-group">
             <button type="button" class="menu-btn-principal" onclick="menuMobile('dashboard')"><span class="itv-logo itv-logo-menu" aria-hidden="true"></span><span>DASHBOARD / FINANCEIRO</span></button>
@@ -436,7 +449,7 @@
     <nav class="navbar">
         <div class="navbar-inferior">
             <div class="nav-left">
-                <button class="btn-menu-bottom" onclick="openNav()"><i class="bi bi-list"></i></button>
+                <button type="button" class="btn-menu-bottom" onclick="openNav()" aria-label="Abrir menu" aria-controls="mySidenav" aria-expanded="false"><i class="bi bi-list"></i></button>
             </div>
             <div class="nav-center">
                 <button class="btn btn-revenda-nav" id="btnNavRevenda" onclick="mudarViewPrincipal('revenda')" title="Revenda">
@@ -2789,7 +2802,18 @@
             }
         }); 
     }
-    function openNav() { document.getElementById("mySidenav").style.width = "min(320px, 90vw)"; }
+    // O mesmo botão do menu abre e fecha a aba no celular.
+    function openNav() {
+        const menu = document.getElementById('mySidenav');
+        const botao = document.querySelector('.btn-menu-bottom');
+        if (botao.getAttribute('aria-expanded') === 'true') {
+            closeNav();
+            return;
+        }
+        menu.style.width = 'min(320px, 90vw)';
+        botao.setAttribute('aria-expanded', 'true');
+        botao.setAttribute('aria-label', 'Fechar menu');
+    }
     // Atalhos do menu mobile aproveitam as funções e modais já existentes.
     function menuMobile(destino) {
         closeNav();
@@ -2813,6 +2837,11 @@
     }
     function closeNav() {
         document.getElementById("mySidenav").style.width = "0";
+        const botao = document.querySelector('.btn-menu-bottom');
+        if (botao) {
+            botao.setAttribute('aria-expanded', 'false');
+            botao.setAttribute('aria-label', 'Abrir menu');
+        }
         document.querySelectorAll('.menu-secao').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.menu-btn-principal').forEach(b => b.classList.remove('active'));
     }

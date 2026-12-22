@@ -497,8 +497,8 @@
         </div>
 
         <nav class="desktop-sidebar-nav" aria-label="Menu principal">
-            <button type="button" class="desktop-nav-item active" data-view="dashboard" onclick="navegarDesktop('dashboard', this)"><i class="bi bi-grid-1x2-fill"></i><span>DASHBOARD / FINANCEIRO</span></button>
-            <button type="button" class="desktop-nav-item" data-view="clienteGerenciar" onclick="navegarDesktop('clienteGerenciar', this)"><i class="bi bi-list-ul"></i><span>GERENCIAR CLIENTES</span></button>
+            <button type="button" class="desktop-nav-item" data-view="dashboard" onclick="navegarDesktop('dashboard', this)"><i class="bi bi-grid-1x2-fill"></i><span>DASHBOARD / FINANCEIRO</span></button>
+            <button type="button" class="desktop-nav-item active" data-view="clienteGerenciar" onclick="navegarDesktop('clienteGerenciar', this)"><i class="bi bi-list-ul"></i><span>GERENCIAR CLIENTES</span></button>
             <button type="button" class="desktop-nav-item" data-view="clienteCadastrar" onclick="navegarDesktop('clienteCadastrar', this)"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR CLIENTE</span></button>
             <button type="button" class="desktop-nav-item" data-view="revendaGerenciar" onclick="navegarDesktop('revendaGerenciar', this)"><i class="bi bi-shop"></i><span>GERENCIAR REVENDA</span></button>
             <button type="button" class="desktop-nav-item" data-view="revendaCadastrar" onclick="navegarDesktop('revendaCadastrar', this)"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR REVENDA</span></button>
@@ -522,7 +522,7 @@
 
     <main class="desktop-main">
         <div class="desktop-topbar">
-            <h2 id="desktopPageTitle"><i class="bi bi-grid-1x2-fill"></i> Dashboard</h2>
+            <h2 id="desktopPageTitle"><i class="bi bi-list-ul"></i> Gerenciar Clientes</h2>
             <div class="topbar-actions">
                 <div class="topbar-date" id="desktopDataAtual"></div>
             </div>
@@ -530,7 +530,7 @@
 
         <div class="desktop-content">
 
-            <div class="desktop-view active" id="desktopView-dashboard">
+            <div class="desktop-view" id="desktopView-dashboard">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <label for="filterMesDesktop" class="small text-secondary">Mês do financeiro</label>
                     <input type="date" id="filterMesDesktop" class="form-control w-auto bg-dark text-white border-secondary" onchange="sincronizarFiltroFinanceiro(this.value)">
@@ -672,7 +672,7 @@
                 </div>
             </div>
 
-            <div class="desktop-view" id="desktopView-clienteGerenciar">
+            <div class="desktop-view active" id="desktopView-clienteGerenciar">
                 <div class="desktop-section-card">
                     <h3><i class="bi bi-list-ul"></i> Gerenciar Clientes</h3>
                     <div class="desktop-search-bar">
@@ -682,10 +682,10 @@
                         </button>
                     </div>
                     <div class="desktop-filter-pills" id="deskFilterPills">
-                        <button class="desktop-filter-pill active" onclick="filterDataDesktop('ativos', this)">
+                        <button class="desktop-filter-pill" onclick="filterDataDesktop('ativos', this)">
                             <i class="bi bi-check-circle"></i> Ativos <span class="pill-count" id="deskCountAtivos">0</span>
                         </button>
-                        <button class="desktop-filter-pill" onclick="filterDataDesktop('vencer', this)" style="color:#ff9900;">
+                        <button class="desktop-filter-pill active" onclick="filterDataDesktop('vencer', this)" style="color:#ff9900;">
                             <i class="bi bi-exclamation-triangle"></i> A Vencer <span class="pill-count" id="deskCountVencer">0</span>
                         </button>
                         <button class="desktop-filter-pill" onclick="filterDataDesktop('expirados', this)" style="color:#dc3545;">
@@ -1260,8 +1260,8 @@
         togglePainel3: true,
         paineisCustom: []
     };
-    let currentFilter = 'ativos';
-    let currentFilterDesktop = 'ativos';
+    let currentFilter = 'vencer';
+    let currentFilterDesktop = 'vencer';
     let usuarioLogadoUid = null;
     let viewPrincipal = 'clientes';
 
@@ -1274,6 +1274,7 @@
     }
     detectarDispositivo();
     window.addEventListener('resize', detectarDispositivo);
+
 
     // ============ HELPERS DE PAINEL ============
     function getNomePainelById(id) {
@@ -1597,16 +1598,20 @@
         submenu.classList.toggle('open');
     }
 
+    // Compara dias do calendário local, independentemente da hora ou mudança de horário.
+    function diasAteVencimento(data, hoje = new Date()) {
+        const partes = String(data || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!partes) return NaN;
+        const vencimento = Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+        const diaAtual = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+        return Math.round((vencimento - diaAtual) / 86400000);
+    }
+
     // ========== helper para identificar cliente expirado ==========
     function isClienteExpirado(c) {
         if (!c || !c.data) return false;
         if (c.status === 'deletado' || c.status === 'apagar') return false;
-        const hoje = new Date();
-        let partes = c.data.split('-');
-        if (partes.length !== 3) return false;
-        let dataVenc = new Date(partes[0], partes[1] - 1, partes[2]);
-        let diffDays = Math.ceil((dataVenc - hoje) / (1000 * 3600 * 24));
-        return diffDays < 0;
+        return diasAteVencimento(c.data) < 0;
     }
 
     function renderFinanceiroDesktop() {
@@ -1770,13 +1775,11 @@
         
         clientes.forEach(c => {
             if (!c.data) return;
-            let partes = c.data.split('-');
-            let dataVenc = new Date(partes[0], partes[1] - 1, partes[2]);
-            let diffDays = Math.ceil((dataVenc - hoje) / (1000*3600*24));
+            let diffDays = diasAteVencimento(c.data, hoje);
             let statusReal = c.status;
             if(c.status !== 'deletado' && c.status !== 'apagar') {
                 if(diffDays < 0) statusReal = 'expirado';
-                else if(diffDays <= 3) statusReal = 'vencer';
+                else if(diffDays <= 4) statusReal = 'vencer';
                 else statusReal = 'ativo';
             }
             if(statusReal === 'ativo') counts.ativos++;
@@ -2719,6 +2722,11 @@
             if (deskAvatarEl) deskAvatarEl.innerText = initial;
             
             document.getElementById('authOverlay').style.display = 'none';
+            // Abre a lista A VENCER após entrar, sem alterar registros do Firebase.
+            mudarViewPrincipal('clientes');
+            filterData('vencer');
+            filterDataDesktop('vencer', document.querySelectorAll("#deskFilterPills .desktop-filter-pill")[1]);
+            navegarDesktop('clienteGerenciar');
             syncConfigAndClients();
         } else {
             usuarioLogadoUid = null;
@@ -3212,13 +3220,11 @@
         
         clientes.forEach(c => {
             if (!c.data) return;
-            let partes = c.data.split('-');
-            let dataVenc = new Date(partes[0], partes[1] - 1, partes[2]);
-            let diffDays = Math.ceil((dataVenc - hoje) / (1000*3600*24));
+            let diffDays = diasAteVencimento(c.data, hoje);
             let statusReal = c.status;
             if(c.status !== 'deletado' && c.status !== 'apagar') {
                 if(diffDays < 0) statusReal = 'expirado';
-                else if(diffDays <= 3) statusReal = 'vencer';
+                else if(diffDays <= 4) statusReal = 'vencer';
                 else statusReal = 'ativo';
             }
             if(statusReal === 'ativo') counts.ativos++;

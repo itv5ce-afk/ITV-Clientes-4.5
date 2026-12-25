@@ -393,6 +393,13 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
 .desktop-filter-pill.itv-btn-vencer .pill-count,.desktop-filter-pill.itv-btn-areceber .pill-count{background:rgba(0,0,0,.14)!important;color:#212529!important}
 .desktop-filter-pill.itv-btn-vencer i,.desktop-filter-pill.itv-btn-areceber i{color:#212529!important}
 .desktop-filter-pill.itv-btn-ativos i,.desktop-filter-pill.itv-btn-expirados i{color:#fff!important}
+/* ===== ITV BANCO: botao Cobrar amarelo + nav com 2 botoes ===== */
+#modalBancoItv .btn-cobrar-banco{background:#ffc107!important;background-color:#ffc107!important;color:#212529!important;border:1px solid #ffc107!important;font-weight:700}
+#modalBancoItv .btn-cobrar-banco:hover,#modalBancoItv .btn-cobrar-banco:focus{background:#ffca2c!important;color:#212529!important}
+#modalBancoItv .btn-cobrar-banco.active,#modalBancoItv .btn-cobrar-banco:active{background:#d9a400!important;color:#212529!important}
+#modalBancoItv .banco-nav-btn.itv-painel-unido{flex:1 1 50%}
+#modalBancoItv .banco-painel-unido-secao{margin-bottom:18px}
+
 
 
 </style>
@@ -1356,8 +1363,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
 
             <div class="banco-bottom-bar">
                 <div class="banco-nav">
-                    <button class="banco-nav-btn active" onclick="mudarViewBanco('dashboard', this)"><i class="bi bi-pie-chart me-1"></i> Painel</button>
-                    <button class="banco-nav-btn" onclick="mudarViewBanco('lista', this)"><i class="bi bi-people me-1"></i> Clientes</button>
+                    <button class="banco-nav-btn itv-painel-unido active" id="btnBancoPainelUnido" onclick="mudarViewBancoPainelUnido(this)"><i class="bi bi-pie-chart me-1"></i> Painel</button>
                     <button class="banco-nav-btn" onclick="mudarViewBanco('novo', this)"><i class="bi bi-plus-circle me-1"></i> Novo</button>
                 </div>
             </div>
@@ -2660,8 +2666,8 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
     function abrirEmprestimoBancoAteVencerITV(id) {
         const emprestimo = emprestimos.find(item => item.id === id);
         abrirBancoItv();
-        const botaoLista = document.querySelectorAll('#modalBancoItv .banco-nav-btn')[1];
-        mudarViewBanco('lista', botaoLista);
+        const botaoLista = document.querySelectorAll('#modalBancoItv .banco-nav-btn')[0];
+        mudarViewBanco('painel', botaoLista);
         const busca = document.getElementById('searchBanco');
         if (busca) busca.value = emprestimo?.nome || '';
         renderizarListaBanco();
@@ -2674,17 +2680,30 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
     function abrirBancoItv() {
         new bootstrap.Modal(document.getElementById('modalBancoItv')).show();
         carregarDadosBanco();
+        mudarViewBancoPainelUnido(document.getElementById('btnBancoPainelUnido'));
     }
 
     function mudarViewBanco(view, btn) {
         document.querySelectorAll('#modalBancoItv .view-section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('#modalBancoItv .banco-nav-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById('view-' + view).classList.add('active');
-        if(btn) btn.classList.add('active');
-        if(view === 'lista') renderizarListaBanco();
-        if(view === 'dashboard') renderizarDashboardBanco();
+        if(view === 'painel') {
+            document.getElementById('view-dashboard').classList.add('active');
+            document.getElementById('view-lista').classList.add('active');
+            if(btn) btn.classList.add('active');
+            renderizarDashboardBanco();
+            renderizarListaBanco();
+        } else {
+            document.getElementById('view-' + view).classList.add('active');
+            if(btn) btn.classList.add('active');
+            if(view === 'lista') renderizarListaBanco();
+            if(view === 'dashboard') renderizarDashboardBanco();
+        }
         const scrollArea = document.querySelector('#modalBancoItv .banco-body-scroll');
         if (scrollArea) scrollArea.scrollTop = 0;
+    }
+
+    function mudarViewBancoPainelUnido(btn) {
+        mudarViewBanco('painel', btn || document.getElementById('btnBancoPainelUnido'));
     }
 
     function alternarParcelasBanco() {
@@ -2780,13 +2799,13 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
             db.collection("usuarios").doc(usuarioLogadoUid).collection("emprestimos").add(dados).then(() => {
                 limparFormBanco();
                 alert("✅ Empréstimo cadastrado com sucesso!");
-                mudarViewBanco('lista', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[1]);
+                mudarViewBanco('painel', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[0]);
             });
         } else {
             db.collection("usuarios").doc(usuarioLogadoUid).collection("emprestimos").doc(id).update(dados).then(() => {
                 limparFormBanco();
                 alert("✅ Empréstimo atualizado!");
-                mudarViewBanco('lista', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[1]);
+                mudarViewBanco('painel', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[0]);
             });
         }
     }
@@ -2850,7 +2869,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
                                     <div class="small text-secondary mb-2">Vencimento: ${formatarDataBR(e.dataVencimento)} | Parcela: ${parcelasPagas + 1}/${parcelas}</div>
                                     <div class="d-flex gap-2">
                                         <button class="btn btn-sm btn-success flex-fill" onclick="pagarParcelaBanco('${e.id}')"><i class="bi bi-cash"></i> Receber</button>
-                                        <button class="btn btn-sm btn-outline-light flex-fill" onclick="cobrarWhatsAppBanco('${e.id}')"><i class="bi bi-whatsapp"></i> Cobrar</button>
+                                        <button class="btn btn-sm btn-warning btn-cobrar-banco flex-fill" style="background-color:#ffc107;color:#212529;border-color:#ffc107;" onclick="cobrarWhatsAppBanco('${e.id}')">Cobrar</button>
                                     </div>
                                 </div>
                             `;
@@ -2919,7 +2938,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
                     </div>
                     <div class="d-flex gap-2" onclick="event.stopPropagation()">
                         ${e.status !== 'pago' ? `<button class="btn btn-sm btn-success flex-fill" onclick="pagarParcelaBanco('${e.id}')"><i class="bi bi-cash-coin"></i> Pagar Parcela</button>` : ''}
-                        <button class="btn btn-sm btn-outline-success flex-fill" onclick="cobrarWhatsAppBanco('${e.id}')"><i class="bi bi-whatsapp"></i> ZAP</button>
+                        <button class="btn btn-sm btn-warning btn-cobrar-banco flex-fill" style="background-color:#ffc107;color:#212529;border-color:#ffc107;" onclick="cobrarWhatsAppBanco('${e.id}')">Cobrar</button>
                         <button class="btn btn-sm btn-danger flex-fill" onclick="excluirEmprestimo('${e.id}')"><i class="bi bi-trash"></i></button>
                     </div>
                 </div>
@@ -2949,7 +2968,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
         document.getElementById('bancoObs').value = e.obs || '';
         alternarParcelasBanco();
         calcularTotalBanco();
-        mudarViewBanco('novo', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[2]);
+        mudarViewBanco('novo', document.querySelectorAll('#modalBancoItv .banco-nav-btn')[1]);
     }
 
     function pagarParcelaBanco(id) {

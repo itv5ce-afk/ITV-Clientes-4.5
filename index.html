@@ -370,6 +370,31 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
 /* detalhes do toque */
 .card-cliente:active,.desktop-cliente-card:active{transform:scale(.985)}
 
+/* ===== ITV: cores dos botoes da tela principal (sem alterar estrutura/Firebase) ===== */
+.filter-buttons .btn-small.itv-btn-ativos,
+.filter-buttons .btn-small.itv-btn-ativos.active,
+.desktop-filter-pill.itv-btn-ativos,
+.desktop-filter-pill.itv-btn-ativos.active{background:#198754!important;background-color:#198754!important;color:#fff!important;border-color:#198754!important;box-shadow:0 4px 14px rgba(25,135,84,.35)!important}
+.filter-buttons .btn-small.itv-btn-vencer,
+.filter-buttons .btn-small.itv-btn-vencer.active,
+.desktop-filter-pill.itv-btn-vencer,
+.desktop-filter-pill.itv-btn-vencer.active{background:#ffc107!important;background-color:#ffc107!important;color:#212529!important;border-color:#ffc107!important;box-shadow:0 4px 14px rgba(255,193,7,.35)!important}
+.filter-buttons .btn-small.itv-btn-expirados,
+.filter-buttons .btn-small.itv-btn-expirados.active,
+.desktop-filter-pill.itv-btn-expirados,
+.desktop-filter-pill.itv-btn-expirados.active{background:#dc3545!important;background-color:#dc3545!important;color:#fff!important;border-color:#dc3545!important;box-shadow:0 4px 14px rgba(220,53,69,.35)!important}
+.filter-buttons .btn-small.itv-btn-areceber,
+.filter-buttons .btn-small.itv-btn-areceber.active,
+.desktop-filter-pill.itv-btn-areceber,
+.desktop-filter-pill.itv-btn-areceber.active{background:#0dcaf0!important;background-color:#0dcaf0!important;color:#212529!important;border-color:#0dcaf0!important;box-shadow:0 4px 14px rgba(13,202,240,.35)!important}
+.filter-buttons .btn-small.itv-btn-ativos .pill-count,.filter-buttons .btn-small.itv-btn-expirados .pill-count,
+.desktop-filter-pill.itv-btn-ativos .pill-count,.desktop-filter-pill.itv-btn-expirados .pill-count{background:rgba(255,255,255,.28)!important;color:#fff!important}
+.filter-buttons .btn-small.itv-btn-vencer .pill-count,.filter-buttons .btn-small.itv-btn-areceber .pill-count,
+.desktop-filter-pill.itv-btn-vencer .pill-count,.desktop-filter-pill.itv-btn-areceber .pill-count{background:rgba(0,0,0,.14)!important;color:#212529!important}
+.desktop-filter-pill.itv-btn-vencer i,.desktop-filter-pill.itv-btn-areceber i{color:#212529!important}
+.desktop-filter-pill.itv-btn-ativos i,.desktop-filter-pill.itv-btn-expirados i{color:#fff!important}
+
+
 </style>
 
 </head>
@@ -610,8 +635,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
 
             <!-- Data do filtro financeiro, posicionada acima da busca. -->
             <div class="d-flex justify-content-end align-items-center gap-2 mb-2 flex-wrap">
-                <label for="filterMes" class="small text-secondary">Mês do financeiro</label>
-                    <input type="date" id="filterMes" class="form-control w-auto bg-dark text-white border-secondary" style="max-width: 170px;" onchange="sincronizarFiltroFinanceiro(this.value);">
+                <input type="date" id="filterMes" aria-label="Mês do financeiro" class="form-control w-auto bg-dark text-white border-secondary" style="max-width: 170px;" onchange="sincronizarFiltroFinanceiro(this.value);">
             </div>
 
             <input type="text" id="search" class="form-control mb-3" placeholder="🔍 Nome, usuário, servidor ou data..." aria-label="Buscar cliente por nome, usuário, servidor ou data de vencimento" oninput="renderClientes()">
@@ -619,10 +643,10 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
             <div class="nav-buttons-painel" id="paineisAtivos"></div>
 
             <div class="filter-buttons">
-                <button class="btn-small bg-primary" onclick="filterData('ativos')">ATIVOS <span id="countAtivos">0</span></button>
-                <button class="btn-small" style="background-color: orange;" onclick="filterData('vencer')">A VENCER <span id="countVencer">0</span></button>
-                <button class="btn-small bg-danger" onclick="filterData('expirados')">EXPIRADOS <span id="countExp">0</span></button>
-                <button class="btn-small bg-info" onclick="filterData('apagar')">A RECEBER <span id="countPagar">0</span></button>
+                <button class="btn-small itv-btn-ativos" style="background-color: #198754; color: #fff;" onclick="filterData('ativos')">ATIVOS <span id="countAtivos">0</span></button>
+                <button class="btn-small itv-btn-vencer" style="background-color: #ffc107; color: #212529;" onclick="filterData('vencer')">A VENCER <span id="countVencer">0</span></button>
+                <button class="btn-small itv-btn-expirados" style="background-color: #dc3545; color: #fff;" onclick="filterData('expirados')">EXPIRADOS <span id="countExp">0</span></button>
+                <button class="btn-small itv-btn-areceber" style="background-color: #0dcaf0; color: #212529;" onclick="filterData('apagar')">A RECEBER <span id="countPagar">0</span></button>
             </div>
 
             <div id="listaClientes"></div>
@@ -839,8 +863,7 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
                     <h3><i class="bi bi-list-ul"></i> Gerenciar Clientes</h3>
                     <!-- Mesmo filtro financeiro, sincronizado com o celular. -->
                     <div class="d-flex justify-content-end align-items-center gap-2 mb-2 flex-wrap">
-                    <label for="filterMesDesktop" class="small text-secondary">Mês do financeiro</label>
-                    <input type="date" id="filterMesDesktop" class="form-control w-auto bg-dark text-white border-secondary" onchange="sincronizarFiltroFinanceiro(this.value)">
+                    <input type="date" id="filterMesDesktop" aria-label="Mês do financeiro" class="form-control w-auto bg-dark text-white border-secondary" onchange="sincronizarFiltroFinanceiro(this.value)">
                     </div>
                     <div class="desktop-search-bar">
                         <input type="text" id="deskSearch" class="form-control" placeholder="🔍 Nome, usuário, servidor ou data..." aria-label="Buscar cliente por nome, usuário, servidor ou data de vencimento" oninput="renderClientesDesktop()">
@@ -849,16 +872,16 @@ input:checked + .toggle-slider{background:var(--itv-grad)!important}
                         </button>
                     </div>
                     <div class="desktop-filter-pills" id="deskFilterPills">
-                        <button class="desktop-filter-pill" onclick="filterDataDesktop('ativos', this)">
+                        <button class="desktop-filter-pill itv-btn-ativos" onclick="filterDataDesktop('ativos', this)">
                             <i class="bi bi-check-circle"></i> Ativos <span class="pill-count" id="deskCountAtivos">0</span>
                         </button>
-                        <button class="desktop-filter-pill active" onclick="filterDataDesktop('vencer', this)" style="color:#ff9900;">
+                        <button class="desktop-filter-pill itv-btn-vencer active" onclick="filterDataDesktop('vencer', this)">
                             <i class="bi bi-exclamation-triangle"></i> A Vencer <span class="pill-count" id="deskCountVencer">0</span>
                         </button>
-                        <button class="desktop-filter-pill" onclick="filterDataDesktop('expirados', this)" style="color:#dc3545;">
+                        <button class="desktop-filter-pill itv-btn-expirados" onclick="filterDataDesktop('expirados', this)">
                             <i class="bi bi-x-circle"></i> Expirados <span class="pill-count" id="deskCountExp">0</span>
                         </button>
-                        <button class="desktop-filter-pill" onclick="filterDataDesktop('apagar', this)" style="color:#0dcaf0;">
+                        <button class="desktop-filter-pill itv-btn-areceber" onclick="filterDataDesktop('apagar', this)">
                             <i class="bi bi-hourglass"></i> A Receber <span class="pill-count" id="deskCountPagar">0</span>
                         </button>
                     </div>
